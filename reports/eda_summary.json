@@ -1,0 +1,17 @@
+{
+  "churn_rate_overall": 0.106,
+  "churn_rate_by_contract": {
+    "Month-to-month": 0.20588235294117646,
+    "One year": 0.043010752688172046,
+    "Two year": 0.06944444444444445
+  },
+  "churn_rate_by_payment": {
+    "Bank Transfer": 0.06918238993710692,
+    "Credit Card": 0.1348314606741573,
+    "Electronic Check": 0.11042944785276074
+  },
+  "avg_tenure_churned": 6.0,
+  "avg_tenure_retained": 40.15212527964206,
+  "avg_monthlycharges_churned": 129.77358490566039,
+  "avg_monthlycharges_retained": 111.72259507829978
+}

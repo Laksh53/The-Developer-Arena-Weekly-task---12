@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customer Churn Predictor</title>
+<style>
+  :root { --blue:#4C72B0; --red:#C44E52; --bg:#f7f8fb; --ink:#1f2430; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); margin:0; padding: 40px 20px; }
+  .card { max-width: 560px; margin: 0 auto; background: white; border-radius: 12px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; margin-bottom: 24px; font-size: 0.9rem; }
+  label { display:block; font-size: 0.85rem; font-weight: 600; margin-top: 14px; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #d8dbe2; border-radius: 6px; font-size: 0.95rem; }
+  button { margin-top: 22px; width: 100%; padding: 12px; background: var(--blue); color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { opacity: 0.9; }
+  #result { margin-top: 22px; padding: 16px; border-radius: 8px; display: none; }
+  #result.low { background: #e8f0fe; border: 1px solid var(--blue); }
+  #result.medium { background: #fff4e5; border: 1px solid #dd8452; }
+  #result.high { background: #fde8e9; border: 1px solid var(--red); }
+  #result .tier { font-size: 1.1rem; font-weight: 700; }
+  #result .prob { font-size: 0.9rem; color: #444; margin-top: 4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Customer Churn Risk Predictor</h1>
+    <p class="sub">Random Forest model · trained on 500 customer records · test ROC-AUC 0.989</p>
+
+    <div class="row2">
+      <div><label>Tenure (months)</label><input type="number" id="tenure" value="12" min="0"></div>
+      <div><label>Senior Citizen</label>
+        <select id="senior_citizen"><option value="0">No</option><option value="1">Yes</option></select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div><label>Monthly Charges</label><input type="number" id="monthly_charges" value="95"></div>
+      <div><label>Total Charges</label><input type="number" id="total_charges" value="1140"></div>
+    </div>
+
+    <label>Contract</label>
+    <select id="contract">
+      <option>Month-to-month</option>
+      <option>One year</option>
+      <option>Two year</option>
+    </select>
+
+    <label>Payment Method</label>
+    <select id="payment_method">
+      <option>Credit Card</option>
+      <option>Electronic Check</option>
+      <option>Bank Transfer</option>
+    </select>
+
+    <label>Paperless Billing</label>
+    <select id="paperless_billing">
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+
+    <button onclick="predict()">Predict Churn Risk</button>
+
+    <div id="result">
+      <div class="tier" id="tierText"></div>
+      <div class="prob" id="probText"></div>
+    </div>
+  </div>
+
+<script>
+async function predict() {
+  const payload = {
+    tenure: document.getElementById('tenure').value,
+    monthly_charges: document.getElementById('monthly_charges').value,
+    total_charges: document.getElementById('total_charges').value,
+    contract: document.getElementById('contract').value,
+    payment_method: document.getElementById('payment_method').value,
+    paperless_billing: document.getElementById('paperless_billing').value,
+    senior_citizen: document.getElementById('senior_citizen').value,
+  };
+
+  const res = await fetch('/api/predict', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+
+  const box = document.getElementById('result');
+  box.style.display = 'block';
+  box.className = data.risk_tier.toLowerCase();
+  document.getElementById('tierText').textContent = `${data.risk_tier} Risk`;
+  document.getElementById('probText').textContent =
+    `Churn probability: ${(data.churn_probability * 100).toFixed(1)}%`;
+}
+</script>
+</body>
+</html>
